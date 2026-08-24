@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Payment Verification | MAX FITNESS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+<header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-20">
+  <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+    <div class="text-xl font-bold">MAX <span class="text-indigo-400">FITNESS</span> — Admin</div>
+    <div class="flex gap-3">
+      <a href="products.html" class="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Products</a>
+      <button onclick="logout()" class="rounded-lg bg-red-600 px-4 py-2 text-sm hover:bg-red-500">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-6 py-10">
+  <div class="mb-8">
+    <h1 class="text-3xl font-bold">Payment Verification</h1>
+    <p class="mt-2 text-slate-400">Review the user's submitted payment details and screenshot. Verification starts a 30-day paid period.</p>
+  </div>
+  <div id="alert" class="hidden mb-6 rounded-xl border p-4 text-sm"></div>
+  <div id="payments" class="space-y-6"></div>
+</main>
+
+<script>
+const API_BASE = "https://maxxfitnessss.onrender.com";
+const session = JSON.parse(localStorage.getItem('adminSession') || 'null');
+if (!session || session.role !== 'admin') {
+  window.location.href = 'admin.html';
+}
+
+function headers() {
+  return {
+    'X-Admin-ID': session.admin_id,
+    'X-Admin-Password': session.admin_password || ''
+  };
+}
+function showAlert(msg, ok=false) {
+  const el = document.getElementById('alert');
+  el.textContent = msg;
+  el.className = `mb-6 rounded-xl border p-4 text-sm ${ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-300' : 'border-red-500/30 bg-red-500/10 text-red-300'}`;
+  el.classList.remove('hidden');
+}
+function imageUrl(path) {
+  if (!path) return 'https://placehold.co/800x500?text=No+Screenshot';
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? path : '/' + path}`;
+}
+function formatDate(value) {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString();
+}
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function loadPayments() {
+  const wrap = document.getElementById('payments');
+  try {
+    const res = await fetch(`${API_BASE}/api/payments`, { headers: headers() });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Failed to load payments');
+
+    if (!data.payments?.length) {
+      wrap.innerHTML = '<div class="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-slate-400">No payment submissions found.</div>';
+      return;
+    }
+
+    wrap.innerHTML = data.payments.map(p => {
+      const verified = p.status === 'verified' && p.verified === true;
+      return `
+      <article class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <div class="grid gap-6 lg:grid-cols-[360px_1fr]">
+          <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+            <img src="${imageUrl(p.payment_image)}"
+                 onerror="this.onerror=null;this.src='https://placehold.co/800x500?text=Screenshot+Unavailable';"
+                 class="w-full max-h-[420px] object-contain"
+                 alt="Payment screenshot for ${esc(p.username)}">
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="text-2xl font-bold">${esc(p.username)}</h2>
+              <span class="rounded-full px-3 py-1 text-xs font-bold ${verified ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-slate-950'}">
+                ${verified ? 'VERIFIED' : 'UNVERIFIED'}
+              </span>
+            </div>
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              <div><p class="text-xs uppercase text-slate-500">Amount</p><p class="mt-1 text-lg font-semibold">₹ ${Number(p.amount || 0).toLocaleString('en-IN')}</p></div>
+              <div><p class="text-xs uppercase text-slate-500">Payment Method</p><p class="mt-1 font-semibold">${esc(p.payment_method)}</p></div>
+              <div><p class="text-xs uppercase text-slate-500">Submitted</p><p class="mt-1">${formatDate(p.submitted_at)}</p></div>
+              <div><p class="text-xs uppercase text-slate-500">Verified At</p><p class="mt-1">${formatDate(p.verified_at)}</p></div>
+              <div><p class="text-xs uppercase text-slate-500">Membership Expires</p><p class="mt-1">${formatDate(p.expires_at)}</p></div>
+              <div><p class="text-xs uppercase text-slate-500">Payment ID</p><p class="mt-1 break-all text-xs text-slate-400">${esc(p._id)}</p></div>
+            </div>
+            <button ${verified ? 'disabled' : ''} onclick="verifyPayment('${p._id}')"
+              class="mt-7 rounded-xl px-5 py-3 font-semibold text-white ${verified ? 'cursor-not-allowed bg-slate-700' : 'bg-emerald-600 hover:bg-emerald-500'}">
+              ${verified ? 'Already Verified' : 'Verify Payment — Mark Paid 30 Days'}
+            </button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  } catch (err) {
+    showAlert(err.message);
+  }
+}
+
+async function verifyPayment(id) {
+  if (!confirm('Verify this payment and set the user to PAID for 30 days?')) return;
+  try {
+    const res = await fetch(`${API_BASE}/api/payments/${id}/verify`, {
+      method: 'POST',
+      headers: headers()
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Verification failed');
+    showAlert(data.message, true);
+    await loadPayments();
+  } catch (err) {
+    showAlert(err.message);
+  }
+}
+function logout() {
+  localStorage.removeItem('adminSession');
+  window.location.href = 'admin.html';
+}
+loadPayments();
+setInterval(loadPayments, 30000);
+</script>
+</body>
+</html>

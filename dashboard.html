@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAX FITNESS GYM - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- Navigation Header -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-600 p-2 rounded-lg text-white">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <span class="text-xl font-bold tracking-wider text-white">MAX FITNESS <span class="text-indigo-500">GYM</span></span>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <a href="signin.html" class="px-5 py-2 text-sm font-medium rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">Sign In</a>
+                <a href="registration.html" class="px-5 py-2 text-sm font-medium rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/30 transition">Get Started</a>
+                <a href="admin.html" class="px-5 py-2 text-sm font-medium rounded-lg border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/10 transition">Admin Login</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="max-w-7xl mx-auto px-6 py-20 flex-1 flex flex-col justify-center items-center text-center">
+        <span class="px-4 py-1.5 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 mb-6">
+            Complete Fitness Management Solution
+        </span>
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight max-w-4xl leading-tight">
+            Elevate Your Gym Operations to <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Next Level</span>
+        </h1>
+        <p class="mt-6 text-lg text-slate-400 max-w-2xl">
+            Streamline member registration, secure authentication, and manage your gym ecosystem with automated OTP verifications.
+        </p>
+
+        <div class="mt-10 flex flex-wrap gap-4 justify-center">
+            <a href="registration.html" class="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-xl shadow-xl shadow-indigo-600/25 transition">
+                Register New Member
+            </a>
+            <a href="signin.html" class="px-8 py-4 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-200 font-semibold rounded-xl transition">
+                Sign In to Portal
+            </a>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 py-6 text-center text-slate-500 text-sm">
+        &copy; 2026 MAX FITNESS GYM Systems. All rights reserved.
+    </footer>
+
+</body>
+</html>

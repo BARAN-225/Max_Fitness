@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Catalog | MAX FITNESS</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 min-h-screen text-slate-100">
+<header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-20">
+  <div class="mx-auto max-w-7xl px-6 py-4 flex items-center justify-between">
+    <div class="text-xl font-bold">MAX <span class="text-indigo-400">FITNESS</span></div>
+    <div class="flex gap-3">
+      <a href="member-dashboard.html" class="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Dashboard</a>
+      <button onclick="logout()" class="rounded-lg bg-indigo-600 px-4 py-2 text-sm hover:bg-indigo-500">Logout</button>
+    </div>
+  </div>
+</header>
+<main class="mx-auto max-w-7xl px-6 py-12">
+  <div class="mb-10">
+    <p class="text-sm uppercase tracking-[0.2em] text-indigo-400">MAX FITNESS</p>
+    <h1 class="mt-2 text-4xl font-bold">Product Catalog</h1>
+    <p class="mt-3 text-slate-400">Available products, images and prices.</p>
+  </div>
+  <div id="catalog" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+  <p id="error" class="mt-8 hidden text-center text-red-300"></p>
+</main>
+<script>
+const API_BASE = "https://maxxfitnessss.onrender.com";
+const username = localStorage.getItem('gymUsername');
+if (!username) window.location.href = 'signin.html';
+
+function safeText(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function imageUrl(path) {
+  if (!path) return 'https://placehold.co/600x450?text=MAX+FITNESS';
+  if (/^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path.startsWith('/') ? path : '/' + path}`;
+}
+async function loadCatalog() {
+  const catalog = document.getElementById('catalog');
+  try {
+    const res = await fetch(`${API_BASE}/api/products`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Unable to load catalog');
+    if (!data.products?.length) {
+      catalog.innerHTML = '<p class="text-slate-400">No products available.</p>';
+      return;
+    }
+    catalog.innerHTML = data.products.map(product => `
+      <article class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-xl">
+        <div class="aspect-[4/3] bg-slate-950">
+          <img src="${imageUrl(product.image_url)}"
+               onerror="this.onerror=null;this.src='https://placehold.co/600x450?text=Image+Unavailable';"
+               class="h-full w-full object-cover"
+               alt="${safeText(product.name)}">
+        </div>
+        <div class="p-5">
+          <h2 class="text-lg font-semibold">${safeText(product.name)}</h2>
+          <p class="mt-2 text-2xl font-bold text-indigo-400">₹ ${Number(product.price || 0).toLocaleString('en-IN')}</p>
+        </div>
+      </article>
+    `).join('');
+  } catch (err) {
+    document.getElementById('error').textContent = err.message;
+    document.getElementById('error').classList.remove('hidden');
+  }
+}
+function logout() {
+  localStorage.removeItem('gymUsername');
+  localStorage.removeItem('gymUserRole');
+  localStorage.removeItem('gymPaymentStatus');
+  window.location.href = 'signin.html';
+}
+loadCatalog();
+</script>
+</body>
+</html>

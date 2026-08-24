@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment | MAX FITNESS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 min-h-screen text-slate-100 flex items-center justify-center p-6">
+  <div class="w-full max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-2xl">
+    <div class="mb-8 text-center">
+      <h1 class="text-3xl font-bold">Gym Membership Payment</h1>
+      <p class="mt-2 text-sm text-slate-400">Submit your payment screenshot for verification and entry approval.</p>
+    </div>
+
+    <div id="alertBox" class="mb-5 hidden rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-300"></div>
+
+    <form id="paymentForm" class="space-y-5">
+      <div>
+        <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Username</label>
+        <input id="username" type="text" readonly required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-slate-400" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Payment Amount (₹)</label>
+        <input id="amount" type="number" min="1" step="1" required class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white" placeholder="2999" />
+      </div>
+
+      <div>
+        <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Payment Method</label>
+        <select id="paymentMethod" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-white">
+          <option value="UPI QR">UPI QR</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Card Payment">Card Payment</option>
+          <option value="Cash">Cash</option>
+        </select>
+      </div>
+
+      <div class="rounded-xl border border-dashed border-slate-700 bg-slate-950 p-4">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Scanner / payment QR</p>
+        <div class="flex h-36 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-center text-sm text-slate-400">
+          QR / Scanner placeholder here<br />Scan the code or use the payment linked app
+        </div>
+      </div>
+
+      <div>
+        <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">Payment Screenshot</label>
+        <input id="paymentImage" type="file" accept="image/*" required class="w-full rounded-xl border border-dashed border-slate-700 bg-slate-950 px-4 py-3 text-slate-300" />
+      </div>
+
+      <button type="submit" class="w-full rounded-xl bg-cyan-600 px-4 py-3 font-semibold text-white hover:bg-cyan-500">Submit Payment</button>
+    </form>
+
+    <div class="mt-6 text-center text-sm text-slate-400">
+      <a href="member-dashboard.html" class="text-cyan-400 hover:underline">Back to dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://maxxfitnessss.onrender.com";;
+    const storedUser = localStorage.getItem('gymUsername');
+    if (!storedUser) window.location.href = 'signin.html';
+    document.getElementById('username').value = storedUser || '';
+
+    function showAlert(msg, type = 'error') {
+      const alertBox = document.getElementById('alertBox');
+      alertBox.classList.remove('hidden', 'bg-red-500/10', 'text-red-300', 'border-red-500/20', 'bg-emerald-500/10', 'text-emerald-300', 'border-emerald-500/20');
+      alertBox.innerText = msg;
+      if (type === 'success') {
+        alertBox.classList.add('bg-emerald-500/10', 'text-emerald-300', 'border', 'border-emerald-500/20');
+      } else {
+        alertBox.classList.add('bg-red-500/10', 'text-red-300', 'border', 'border-red-500/20');
+      }
+      alertBox.classList.remove('hidden');
+    }
+
+    document.getElementById('paymentForm').addEventListener('submit', async function (event) {
+      event.preventDefault();
+      const formData = new FormData();
+      formData.append('username', document.getElementById('username').value);
+      formData.append('amount', document.getElementById('amount').value);
+      formData.append('payment_method', document.getElementById('paymentMethod').value);
+      formData.append('payment_image', document.getElementById('paymentImage').files[0]);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/payment-submit`, {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showAlert(data.detail || 'Payment upload failed');
+          return;
+        }
+
+        showAlert('Payment submitted. Please wait 10-20 minutes for verification.', 'success');
+        setTimeout(() => window.location.href = 'member-dashboard.html', 1500);
+      } catch (error) {
+        showAlert('Network error while uploading payment.');
+      }
+    });
+  </script>
+</body>
+</html>
